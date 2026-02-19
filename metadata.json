@@ -1,0 +1,9 @@
+{
+  "name": "flexlink",
+  "description": "A sophisticated, AI-powered web application that serves as a unified financial dashboard for Nigerian users. It simulates a modern banking experience where users can link multiple bank accounts and interact with their finances through a conversational AI assistant.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ],
+  "prompt": ""
+}

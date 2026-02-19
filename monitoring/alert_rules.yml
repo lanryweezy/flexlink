@@ -1,0 +1,152 @@
+groups:
+  - name: flexlink_alerts
+    rules:
+      # API Health Alerts
+      - alert: APIDown
+        expr: up{job="flexlink-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Flexlink API is down"
+          description: "The Flexlink backend API has been down for more than 1 minute."
+
+      - alert: HighResponseTime
+        expr: http_request_duration_seconds{quantile="0.95"} > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High API response time"
+          description: "95th percentile response time is above 2 seconds for 5 minutes."
+
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate"
+          description: "Error rate is above 10% for 2 minutes."
+
+      # Database Alerts
+      - alert: DatabaseDown
+        expr: up{job="postgres"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL database is down"
+          description: "The PostgreSQL database has been down for more than 1 minute."
+
+      - alert: HighDatabaseConnections
+        expr: pg_stat_database_numbackends > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High database connections"
+          description: "Database has more than 80 active connections for 5 minutes."
+
+      - alert: DatabaseDiskSpaceHigh
+        expr: (pg_database_size_bytes / (1024*1024*1024)) > 10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Database disk usage high"
+          description: "Database size is above 10GB."
+
+      # Redis Alerts
+      - alert: RedisDown
+        expr: up{job="redis"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis is down"
+          description: "Redis cache server has been down for more than 1 minute."
+
+      - alert: RedisMemoryHigh
+        expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis memory usage high"
+          description: "Redis memory usage is above 90%."
+
+      # System Resource Alerts
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage"
+          description: "CPU usage is above 80% for 5 minutes."
+
+      - alert: HighMemoryUsage
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage"
+          description: "Memory usage is above 90% for 5 minutes."
+
+      - alert: LowDiskSpace
+        expr: (node_filesystem_size_bytes - node_filesystem_free_bytes) / node_filesystem_size_bytes > 0.9
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Low disk space"
+          description: "Disk usage is above 90% for 5 minutes."
+
+      # Business Logic Alerts
+      - alert: HighFailedTransactions
+        expr: rate(flexlink_transactions_total{status="failed"}[5m]) > 0.05
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High failed transaction rate"
+          description: "Failed transaction rate is above 5% for 3 minutes."
+
+      - alert: PaymentProviderDown
+        expr: flexlink_payment_provider_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Payment provider unavailable"
+          description: "Payment provider is not responding for 2 minutes."
+
+      - alert: AIServiceDown
+        expr: flexlink_ai_service_up == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI service unavailable"
+          description: "AI service is not responding for 1 minute."
+
+      # Security Alerts
+      - alert: UnusualLoginActivity
+        expr: rate(flexlink_login_attempts_total{status="failed"}[5m]) > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Unusual login activity"
+          description: "High rate of failed login attempts detected."
+
+      - alert: SuspiciousIPActivity
+        expr: rate(flexlink_requests_total{blocked="true"}[5m]) > 0.1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Suspicious IP activity"
+          description: "High rate of blocked requests from suspicious IPs."
